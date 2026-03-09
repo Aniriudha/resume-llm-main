@@ -91,4 +91,25 @@ export async function updateStatus(req, res) {
     res.status(500).json({ error: err.message });
   }
 }
+// Get applicant resume (download / view)
+export async function getResume(req, res) {
+  try {
+    const { id } = req.params;
+
+    const application = await Application.findById(id);
+    if (!application) {
+      return res.status(404).json({ error: "Application not found" });
+    }
+
+    if (!application.resume) {
+      return res.status(404).json({ error: "Resume not found" });
+    }
+
+    // Send the resume file
+    res.sendFile(application.resume, { root: "." });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
 

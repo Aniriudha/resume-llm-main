@@ -37,3 +37,26 @@
   }
 }
 
+
+/* ===== Signup Password Show / Hide ===== */
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 60px; /* space for Show/Hide text */
+}
+
+.password-wrapper .toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 14px;
+  color: #2563eb;
+  user-select: none;
+}
+

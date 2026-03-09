@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { signup } from "../services/api";
+import "./Signup.css";
+
 
 export default function Signup() {
   const [form, setForm] = useState({
@@ -11,7 +13,11 @@ export default function Signup() {
   });
 
   const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
   const navigate = useNavigate();
+
+  
 
   const validate = () => {
     const newErrors = {};
@@ -20,8 +26,11 @@ export default function Signup() {
     else if (!/\S+@\S+\.\S+/.test(form.email))
       newErrors.email = "Invalid email format";
     if (!form.password) newErrors.password = "Password is required";
-    else if (form.password.length < 5)
-      newErrors.password = "Password must be at least 5 characters";
+    else if (form.password.length < 12)
+      newErrors.password = "Password must be at least 12 characters";
+    if(!confirmPassword) newErrors.confirmPassword = "Please confirm your password";
+    else if(form.password !== confirmPassword) 
+      newErrors.confirmPassword = "Passwords do not match";
     return newErrors;
   };
 
@@ -45,10 +54,11 @@ export default function Signup() {
   };
 
   return (
-    <div className="container">
-      <header>SoftTech Solution</header>
-      <form onSubmit={handleSubmit}>
-        <h2>Signup</h2>
+    <div className="auth-container">
+  <div className="auth-header">SoftTech Solution</div>
+  <form onSubmit={handleSubmit}>
+    <div className="auth-title">Signup</div>
+
 
         {errors.api && <div className="error">{errors.api}</div>}
 
@@ -70,14 +80,35 @@ export default function Signup() {
         />
         {errors.email && <div className="error">{errors.email}</div>}
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password (min 5 chars)"
-          value={form.password}
-          onChange={handleChange}
-        />
-        {errors.password && <div className="error">{errors.password}</div>}
+        <div className="password-wrapper">
+  <input
+    type={showPassword ? "text" : "password"}
+    name="password"
+    placeholder="Password (min 12 chars)"
+    value={form.password}
+    onChange={handleChange}
+  />
+  <span
+    className="toggle"
+    onClick={() => setShowPassword(!showPassword)}
+  >
+    {showPassword ? "Hide" : "Show"}
+  </span>
+</div>
+{errors.password && <div className="error">{errors.password}</div>}
+
+<div className="password-wrapper">
+  <input
+    type={showPassword ? "text" : "password"}
+    placeholder="Confirm Password"
+    value={confirmPassword}
+    onChange={(e) => setConfirmPassword(e.target.value)}
+  />
+</div>
+{errors.confirmPassword && (
+  <div className="error">{errors.confirmPassword}</div>
+)}
+
 
         <select name="role" value={form.role} onChange={handleChange}>
           <option value="HR">HR</option>
@@ -86,6 +117,13 @@ export default function Signup() {
         </select>
 
         <button type="submit">Signup</button>
+        <p style={{ textAlign: "center", marginTop: "12px" }}>
+  Already have an account?{" "}
+  <Link to="/login" style={{ color: "#2563eb", fontWeight: "600" }}>
+    Login
+  </Link>
+</p>
+
       </form>
     </div>
   );

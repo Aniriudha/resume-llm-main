@@ -5,6 +5,7 @@ import "./ViewApplications.css";
 export default function ViewApplications() {
   const { jobId } = useParams();
   const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user"));
   const [applications, setApplications] = useState([]);
 
   useEffect(() => {
@@ -130,15 +131,44 @@ export default function ViewApplications() {
                   </td>
 
                   <td>
-                    <a
-                      href={`http://localhost:4000/${app.resume}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Download PDF
-                    </a>
-                  </td>
-                </tr>
+                    {user?.email === "softtech9641@gmail.com" ? (
+                      <button
+  onClick={async () => {
+    try {
+      const res = await fetch(
+        `http://localhost:4000/applications/${app._id}/resume`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!res.ok) throw new Error("Access denied");
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "resume.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert("You are not authorized to download this resume");
+    }
+  }}
+>
+  Download PDF
+</button>
+
+                        ) : (
+                        <span style={{ color: "#999" }}>Not Allowed</span>
+                        )}
+                        </td>
+                        </tr>
               ))}
             </tbody>
           </table>

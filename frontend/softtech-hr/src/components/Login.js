@@ -1,70 +1,90 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { login } from "../services/api";
+import { sendOtp, verifyOtp } from "../services/api";
 
 export default function Login() {
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [step, setStep] = useState(1);
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
 
-  const validate = () => {
+  const validateEmail = () => {
     const newErrors = {};
-    if (!form.email.trim()) newErrors.email = "Email is required";
-    else if (!/\S+@\S+\.\S+/.test(form.email))
+    if (!email.trim()) newErrors.email = "Email is required";
+    else if (!/\S+@\S+\.\S+/.test(email))
       newErrors.email = "Invalid email format";
-    if (!form.password) newErrors.password = "Password is required";
-    else if (form.password.length < 5)
-      newErrors.password = "Password must be at least 5 characters";
     return newErrors;
   };
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e) => {
+  const handleSendOtp = async (e) => {
     e.preventDefault();
-    const validationErrors = validate();
+    const validationErrors = validateEmail();
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
     try {
-      const res = await login(form);
+      await sendOtp(email);
+      alert("OTP sent to email");
+      setStep(2);
+    } catch (err) {
+      setErrors({ api: err.response?.data?.error || "Failed to send OTP" });
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+
+    if (!otp) {
+      setErrors({ otp: "OTP required" });
+      return;
+    }
+
+    try {
+      const res = await verifyOtp(email, otp);
+
       localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+
       alert("Login successful!");
       navigate("/home");
     } catch (err) {
-      setErrors({ api: err.response?.data?.error || "Login failed" });
+      setErrors({ api: err.response?.data?.error || "Invalid OTP" });
     }
   };
 
   return (
     <div className="container">
       <header>SoftTech Solution</header>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={step === 1 ? handleSendOtp : handleVerifyOtp}>
         <h2>Login</h2>
 
         {errors.api && <div className="error">{errors.api}</div>}
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-        />
-        {errors.email && <div className="error">{errors.email}</div>}
+        {step === 1 && (
+          <>
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            {errors.email && <div className="error">{errors.email}</div>}
+            <button type="submit">Send OTP</button>
+          </>
+        )}
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password (min 5 chars)"
-          value={form.password}
-          onChange={handleChange}
-        />
-        {errors.password && <div className="error">{errors.password}</div>}
-
-        <button type="submit">Login</button>
+        {step === 2 && (
+          <>
+            <input
+              placeholder="Enter OTP"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+            />
+            {errors.otp && <div className="error">{errors.otp}</div>}
+            <button type="submit">Login</button>
+          </>
+        )}
       </form>
     </div>
   );
